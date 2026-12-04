@@ -13,7 +13,16 @@ def resource_path(name: str) -> Path:
 @lru_cache(maxsize=1)
 def game_data() -> dict:
     with resource_path("game_data.json").open(encoding="utf-8") as stream:
-        return json.load(stream)
+        data = json.load(stream)
+    with resource_path("game_locales.json").open(encoding="utf-8") as stream:
+        locales = json.load(stream)
+    data["languages"].update(locales["languages"])
+    data["game_terms"].update(locales["game_terms"])
+    for section in ("translations", "editor_translations"):
+        for language, entries in locales[section].items():
+            data[section].setdefault(language, {}).update(entries)
+    data["locale_source"] = locales["source"]
+    return data
 
 
 class Localizer:
@@ -25,6 +34,24 @@ class Localizer:
         if language not in self.data["languages"]:
             raise ValueError(f"Unsupported language: {language}")
         self.language = language
+
+    @staticmethod
+    def language_for_locale(locale: str) -> str:
+        normalized = locale.replace("_", "-").split(".", 1)[0].split("@", 1)[0]
+        available = {code.casefold(): code for code in game_data()["languages"]}
+        exact = available.get(normalized.casefold())
+        if exact:
+            return exact
+        language, _, region = normalized.partition("-")
+        language = language.casefold()
+        region = region.upper()
+        if language == "zh":
+            return "zh-TW" if region in ("TW", "HK", "MO", "HANT") else "zh-CN"
+        if language == "es":
+            return "es-ES" if region == "ES" else "es-419"
+        if language == "pt":
+            return "pt-BR"
+        return available.get(language, "en")
 
     def official(self, key: list[str], fallback: str) -> str:
         lookup = ":".join(key)

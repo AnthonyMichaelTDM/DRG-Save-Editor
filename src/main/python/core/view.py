@@ -9,7 +9,7 @@ from PySide6.QtGui import QAction, QActionGroup, QFocusEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (QComboBox, QGroupBox, QLabel, QLineEdit,
                                QListWidget, QPushButton, QTreeWidget, QTreeWidgetItem,
-                               QListWidgetItem, QFileDialog)
+                               QListWidgetItem, QFileDialog, QMainWindow)
 
 
 _SORT_COLLATOR = QCollator()
@@ -58,13 +58,11 @@ class EditorUI(QObject):
     def __init__(self, language: str | None = None):
         super().__init__()
         if language is None:
-            locale = QLocale.system().name().replace("_", "-")
-            language = ("zh-TW" if locale in ("zh-TW", "zh-HK", "zh-MO")
-                        else "zh-CN" if locale.startswith("zh") else "en")
+            language = Localizer.language_for_locale(QLocale.system().name())
         self.localizer = Localizer(language)
         self.file_name = ""
         ui_file = QFile(str(resource_path("editor.ui")))
-        if not ui_file.open(QIODevice.ReadOnly):
+        if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
             raise OSError(ui_file.errorString())
 
         # load the UI and do a basic check
@@ -72,8 +70,8 @@ class EditorUI(QObject):
         loader.registerCustomWidget(TextEditFocusChecking)
         widget = loader.load(ui_file, None)
         ui_file.close()
-        if not widget:
-            raise Exception(loader.errorString())
+        if not isinstance(widget, QMainWindow):
+            raise RuntimeError(loader.errorString() or "editor.ui root must be a QMainWindow")
 
         # set the inner widget to the loaded UI
         self.inner = widget
@@ -171,6 +169,10 @@ class EditorUI(QObject):
                 value = obj.property(prop)
                 if isinstance(value, str) and value:
                     self._captions.append((obj, prop, value))
+
+        self._caption_fonts = [
+            (label, label.font()) for label in self.inner.findChildren(QLabel)
+        ]
         self.language_menu = self.inner.menuBar().addMenu("")
         self.language_actions = QActionGroup(self.inner)
         for code, name in self.localizer.data["languages"].items():
@@ -184,10 +186,33 @@ class EditorUI(QObject):
     def text(self, source: str) -> str:
         return self.localizer.text(source)
 
+    @staticmethod
+    def _fit_caption(label: QLabel) -> None:
+        available = label.contentsRect().width()
+        font = label.font()
+        if available <= 0 or font.pointSizeF() <= 0:
+            return
+        for _ in range(8):
+            if label.fontMetrics().horizontalAdvance(label.text()) <= available:
+                break
+            if font.pointSizeF() <= 6:
+                break
+            font.setPointSizeF(max(6, font.pointSizeF() - 0.5))
+            label.setFont(font)
+
     def set_language(self, language: str) -> None:
+        self.inner.setLayoutDirection(
+            Qt.LayoutDirection.RightToLeft if language == "ar"
+            else Qt.LayoutDirection.LeftToRight
+        )
         self.localizer.set_language(language)
+        for label, font in self._caption_fonts:
+            label.setFont(font)
         for obj, prop, source in self._captions:
-            obj.setProperty(prop, self.text(source))
+            value = self.text(source)
+            obj.setProperty(prop, value)
+            if prop == "text" and isinstance(obj, QLabel):
+                self._fit_caption(obj)
         self.language_menu.setTitle(self.text("Language"))
         for action in self.language_actions.actions():
             action.setChecked(action.data() == language)
@@ -198,10 +223,14 @@ class EditorUI(QObject):
                     combo.setItemText(index, self.localizer.promotion(rank))
         with QSignalBlocker(self.combo_oc_filter):
             for index in range(self.combo_oc_filter.count()):
-                self.combo_oc_filter.setItemText(index, self.text(self.combo_oc_filter.itemData(index) or "All"))
+                self.combo_oc_filter.setItemText(
+                    index, self.text(self.combo_oc_filter.itemData(index) or "All")
+                )
         with QSignalBlocker(self.season_box):
             for index in range(self.season_box.count()):
-                self.season_box.setItemText(index, self.localizer.season_name(self.season_box.itemData(index)))
+                self.season_box.setItemText(
+                    index, self.localizer.season_name(self.season_box.itemData(index))
+                )
         self.overclock_tree.setHeaderLabels([self.text("Overclock"), self.text("Status"), "GUID"])
         sorting = self.overclock_tree.isSortingEnabled()
         self.overclock_tree.setSortingEnabled(False)

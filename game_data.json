@@ -5,6 +5,93 @@
       "en": "606ed75b209a087c98557d4a3f560b5eef43b1dcdb931ea8ea5c45700ccfafd8",
       "zh-CN": "823691bbae9dea637cf2db101611bd1502a0c6f74fb613a078147b59f98f4cf7",
       "zh-TW": "6f272e7df934be7d9dd1f1ca35bfb8d5c869e0561fc3504a4f645bc6df2373d5"
+    },
+    "translation_coverage": {
+      "en": {
+        "required": 359,
+        "translated": 359,
+        "missing": 0
+      },
+      "zh-CN": {
+        "required": 359,
+        "translated": 359,
+        "missing": 0
+      },
+      "zh-TW": {
+        "required": 359,
+        "translated": 359,
+        "missing": 0
+      },
+      "ar": {
+        "required": 359,
+        "translated": 261,
+        "missing": 98
+      },
+      "de": {
+        "required": 359,
+        "translated": 320,
+        "missing": 39
+      },
+      "es-419": {
+        "required": 359,
+        "translated": 336,
+        "missing": 23
+      },
+      "es-ES": {
+        "required": 359,
+        "translated": 328,
+        "missing": 31
+      },
+      "fr": {
+        "required": 359,
+        "translated": 339,
+        "missing": 20
+      },
+      "it": {
+        "required": 359,
+        "translated": 349,
+        "missing": 10
+      },
+      "ja": {
+        "required": 359,
+        "translated": 358,
+        "missing": 1
+      },
+      "ko": {
+        "required": 359,
+        "translated": 359,
+        "missing": 0
+      },
+      "nl": {
+        "required": 359,
+        "translated": 294,
+        "missing": 65
+      },
+      "pl": {
+        "required": 359,
+        "translated": 350,
+        "missing": 9
+      },
+      "pt-BR": {
+        "required": 359,
+        "translated": 347,
+        "missing": 12
+      },
+      "ru": {
+        "required": 359,
+        "translated": 354,
+        "missing": 5
+      },
+      "tr": {
+        "required": 359,
+        "translated": 339,
+        "missing": 20
+      },
+      "uk": {
+        "required": 359,
+        "translated": 340,
+        "missing": 19
+      }
     }
   },
   "seasons": {
@@ -8439,6 +8526,14 @@
     "Gilded Master": [
       "",
       "3A53CF624C7E671A6AF10CB5625AE2B5"
+    ],
+    "Silver": [
+      "",
+      "C47F82C0468F7C989C5243822A3CC4FB"
+    ],
+    "Diamond": [
+      "",
+      "8E9614634FF2B87C175000B0137B1120"
     ]
   },
   "editor_translations": {
@@ -8782,6 +8877,7 @@
       ":8D8A3CFF4CD1229BE3F715B0266B4514": "Flex Them Guns",
       ":8DBE0C7A445CEA353F2D8B9ED615DCEC": "Light-weight Rounds",
       ":8E20E77347358643F84A9C86C05423FA": "Critical Corruption",
+      ":8E9614634FF2B87C175000B0137B1120": "Diamond",
       ":90EEB2DC4C4686F105F47AA5EA4FEFA2": "Sludge Blast",
       ":91B8264A45609DAE2C2AA0B71433EB2C": "A little more oomph!",
       ":9262C90B424241A9AC70079309113B89": "Active Stability System",
@@ -8847,6 +8943,7 @@
       ":C18D93F9482094575F865A86AE0ACEB2": "Pit Delver",
       ":C258977D45F9E6CABC638DB38B5DF628": "Composite Drums",
       ":C267AEE2452E612EA8398295B8346EA0": "Re-atomizer",
+      ":C47F82C0468F7C989C5243822A3CC4FB": "Silver",
       ":C54AA04F4C1614CA44A02FA1944D1F97": "Savage Full - Gilded",
       ":C6560C774951318A56A03CB35BC4AB5A": "Massive Braid",
       ":C720E51C4168B2010D91DBBA84F0726E": "Return to Sender",
@@ -9141,6 +9238,7 @@
       ":8D8A3CFF4CD1229BE3F715B0266B4514": "看我肌肉",
       ":8DBE0C7A445CEA353F2D8B9ED615DCEC": "轻量弹药",
       ":8E20E77347358643F84A9C86C05423FA": "腐化临界",
+      ":8E9614634FF2B87C175000B0137B1120": "钻石",
       ":90EEB2DC4C4686F105F47AA5EA4FEFA2": "霰射泥浆",
       ":91B8264A45609DAE2C2AA0B71433EB2C": "多转快点，小妞！",
       ":9262C90B424241A9AC70079309113B89": "主动稳定",
@@ -9206,6 +9304,7 @@
       ":C18D93F9482094575F865A86AE0ACEB2": "挖坑工",
       ":C258977D45F9E6CABC638DB38B5DF628": "复合弹鼓",
       ":C267AEE2452E612EA8398295B8346EA0": "原子重组",
+      ":C47F82C0468F7C989C5243822A3CC4FB": "白银",
       ":C54AA04F4C1614CA44A02FA1944D1F97": "荒蛮无限 - 镀金",
       ":C6560C774951318A56A03CB35BC4AB5A": "大辫子",
       ":C720E51C4168B2010D91DBBA84F0726E": "冷血追命",
@@ -9500,6 +9599,7 @@
       ":8D8A3CFF4CD1229BE3F715B0266B4514": "俺是猛男",
       ":8DBE0C7A445CEA353F2D8B9ED615DCEC": "輕量化彈藥",
       ":8E20E77347358643F84A9C86C05423FA": "致命瘟疫",
+      ":8E9614634FF2B87C175000B0137B1120": "鑽石",
       ":90EEB2DC4C4686F105F47AA5EA4FEFA2": "污泥霰彈",
       ":91B8264A45609DAE2C2AA0B71433EB2C": "再加把勁！",
       ":9262C90B424241A9AC70079309113B89": "主動式穩定系統",
@@ -9565,6 +9665,7 @@
       ":C18D93F9482094575F865A86AE0ACEB2": "探坑員",
       ":C258977D45F9E6CABC638DB38B5DF628": "複合式彈鼓",
       ":C267AEE2452E612EA8398295B8346EA0": "原子重組彈",
+      ":C47F82C0468F7C989C5243822A3CC4FB": "銀階",
       ":C54AA04F4C1614CA44A02FA1944D1F97": "野蠻人鬍  鑲金版",
       ":C6560C774951318A56A03CB35BC4AB5A": "濃密鬍辮",
       ":C720E51C4168B2010D91DBBA84F0726E": "射線復歸",

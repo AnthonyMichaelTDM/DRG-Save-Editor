@@ -76,9 +76,9 @@ Some notes:
 
 - There is a context menu in the overclock tree listing to add overclocks to the inventory
 - You can CTRL+Click on overclocks to select more than one
-- The **Language / 语言 / 語言** menu switches between English, Simplified Chinese and Traditional Chinese without discarding unsaved edits or the current selection. The initial language follows the operating system.
+- The language menu includes English, Simplified and Traditional Chinese, Arabic, German, Latin American and European Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish and Ukrainian. Interface labels have full translations for each supported language.
+- Item, weapon, cosmetic and season names use the selected language's official game `Game.locres` strings. Where that resource has no translation for a key, the game-provided English name is used; no item names are machine-translated. The imported bundle records per-language key coverage.
 - Season 7 **Contingency Protocol / 应急预案** is supported. Only seasons already present in the loaded save are editable; missing seasons are not fabricated.
-- Item, weapon, cosmetic and season names come from the installed game's official `Game.locres` resources. Editor-only operations have separate translations. Missing official translations fall back to the official English name.
 - The forgeable catalog contains 182 weapon overclocks and 348 cosmetic schematics. GUIDs are stored independently of translated labels; inventory tooltips show the GUID. This does not unlock arbitrary DLC, wardrobe items or season rewards outside the existing schematic editor.
 - Changing XP values will update the other relevant fields when the focus changes (i.e., click on a different part of the program or another program entirely)
 - If you have promotions beyond Legendary 3 those promotions will be preserved as long as the drop-down is set to "Legendary 3+". If you don't have enough promotions for a specific dwarf and set them to "Legendary 3+" it will keep whatever the original value was.
@@ -89,7 +89,7 @@ Some notes:
 
 - Unreleased
   - Import Season 7 GUID and official names from the game package; add 22 weapon overclocks missing from the previous catalog.
-  - Add English, Simplified Chinese and Traditional Chinese interface and item names.
+  - Add 17 editor languages; use official per-locale game names and record missing `Game.locres` translations with the game's English fallback.
   - Use one tagged-property locator for season reading and writing, including single-season saves; reject malformed season fields rather than writing fixed offsets.
   - Preserve edits when switching language; use stable GUIDs/status values for inventory actions and filters.
   - Keep the original English-name sort order across languages, including inventory sorting and the original status-filter positions.
@@ -191,7 +191,7 @@ Some notes:
 
 ## Updating official game data
 
-Runtime assets are `editor.ui` and `game_data.json`; both are bundled by PyInstaller and included in the Nix package. Running from source no longer depends on the current working directory.
+Runtime assets are `editor.ui`, `game_data.json` and `game_locales.json`; all are bundled by PyInstaller and included in the Nix package. Running from source no longer depends on the current working directory.
 
 `tools/import_game_data.py` reads DRG's cooked UE4.27 metadata. Extract only the following patterns using [repak](https://github.com/trumank/repak) (tested with v0.2.3), with the game installation treated as read-only:
 
@@ -210,9 +210,9 @@ FSD/Content/GameElements/Seasons/Season*/Season_0*.uexp
 For example, `repak unpack <game.pak> -o <extracted> -i "**/OSB_*.uasset" -i "**/OSB_*.uexp"` extracts the overclock banks. Repeat `-i` for the remaining patterns. Keep extracted files and intermediate output outside release artifacts.
 
 ```sh
-python tools/import_game_data.py --input <extracted> --previous game_data.json --ui localization.json --output game_data.next.json
+python tools/import_game_data.py --input <extracted> --previous game_data.json --ui localization.json --editor-locales editor_locales.json --output game_data.next.json --locales-output game_locales.next.json
 ```
 
-`--input` may be repeated for separate extraction directories. The output must be a new file. Review it before replacing `game_data.json`. The importer follows schematic exports to their actual item assets, records localization namespace/key pairs and SHA-256 hashes, and refuses to drop an existing known schematic. `localization.json` contains reviewed official UI term keys and editor-only translations. Do not substitute underlying cosmetic save IDs for forgeable schematic IDs.
+`--input` may be repeated for separate extraction directories. Both output paths must be new files. Review and replace `game_data.json` and `game_locales.json` together. The importer follows schematic exports to their actual item assets, records localization keys, source hashes and per-locale coverage, and refuses to drop existing schematics. `localization.json` lists supported locales and official in-game term keys; `editor_locales.json` contains complete translations of editor-only labels. Do not substitute underlying cosmetic save IDs for forgeable schematic IDs.
 
 Regression coverage uses the repository's old save fixtures, including single-season saves, with a substituted official Season 7 GUID. These checks are not a claim that an edited save has been loaded by the Season 7 game itself.
