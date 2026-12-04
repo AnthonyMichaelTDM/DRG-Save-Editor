@@ -6,6 +6,7 @@ from definitions import RESOURCE_GUIDS, SEASON_GUIDS
 from helpers.enums import Dwarf, Resource, Category, Status
 from helpers.overclock import Overclock, Cost
 from helpers.datatypes import Item
+from core.season import season_positions
 
 
 class Parser:
@@ -13,34 +14,9 @@ class Parser:
     def get_one_season_data(
         save_bytes: bytes, season_guid: str
     ) -> dict[Literal["xp", "scrip"], int]:
-        season_marker: bytes = bytes.fromhex(season_guid)
-        season_marker_pos: int = save_bytes.find(season_marker)
-        # season data does not exist
-        if season_marker_pos == -1:
-            raise ValueError("Season missing")
-
-        season_xp_offset = 169
-        scrip_offset = 209
-
-        season_xp_pos = (
-            season_marker_pos
-            + save_bytes[season_marker_pos : season_marker_pos + season_xp_offset].find(
-                b"XP"
-            )
-            + 28
-        )
-        scrip_pos = (
-            season_marker_pos
-            + save_bytes[season_marker_pos : season_marker_pos + scrip_offset].find(
-                b"Tokens"
-            )
-            + 32
-        )
-
-        season_xp = struct.unpack("i", save_bytes[season_xp_pos : season_xp_pos + 4])[0]
-        scrip = struct.unpack("i", save_bytes[scrip_pos : scrip_pos + 4])[0]
-
-        return {"xp": season_xp, "scrip": scrip}
+        xp_pos, scrip_pos = season_positions(save_bytes, season_guid)
+        return {"xp": struct.unpack_from("<i", save_bytes, xp_pos)[0],
+                "scrip": struct.unpack_from("<i", save_bytes, scrip_pos)[0]}
 
     @staticmethod
     def get_season_data(save_bytes: bytes):
@@ -48,7 +24,7 @@ class Parser:
         for season, guid in SEASON_GUIDS.items():
             try:
                 season_data[season] = Parser.get_one_season_data(save_bytes, guid)
-            except ValueError:
+            except LookupError:
                 print(f"Season {season} missing")
         return season_data
 
