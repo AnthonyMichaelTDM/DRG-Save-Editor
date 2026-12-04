@@ -260,12 +260,12 @@ class OverclockParser:
 
     def _add_overclock(self, uuid: str):
         overclock_data = self.guid_dict[uuid]
-        if overclock_data.cost and overclock_data.weapon:
+        if overclock_data.cost:
             self.overclocks.append(
                 Overclock(
                     category=overclock_data.category,
                     dwarf=overclock_data.dwarf,
-                    weapon=overclock_data.weapon,
+                    weapon=overclock_data.weapon or "",
                     name=overclock_data.name,
                     guid=uuid,
                     status=overclock_data.status,
