@@ -83,6 +83,10 @@ Some notes:
 
 ## Changelog
 
+- Unreleased
+  - Validate the official schematic catalog with Pydantic models, including forging costs.
+  - Keep catalog data independent of editor translations and support read-only regeneration checks.
+
 - v1.10.0
   - assorted bug fixes and maintenance (#112, #113)
   - Updated for season 6
@@ -176,3 +180,45 @@ Some notes:
 - Weapon modification support
 - Milestone support
 - Bells & Whistles
+
+## Reproducing the official schematic catalog
+
+The source is your installed game's cooked UE4.27 `.uasset`/`.uexp` metadata
+and English `Game.locres`, not a web service or a personal save. The catalog
+contains schematic GUIDs, official English names, costs and source resource
+keys. Translated display strings belong to the separate localization PR.
+
+Use the same game build to reproduce the bundled catalog. On Linux, select
+the game directory in your Steam/Proton library; on Windows, select the Steam
+installation. No Windows API is used by the importer. Do not copy game assets
+into this repository or release packages.
+
+Install [repak](https://github.com/trumank/repak) (v0.2.3 was used), Python 3.12+
+and the editor requirements. `repak unpack -i` accepts paths/prefixes, not
+shell globs. Extract to a new directory outside the game installation. This
+Linux shell example keeps the source pak read-only:
+
+```sh
+PAK="/path/to/Deep Rock Galactic/FSD/Content/Paks/FSD-WindowsNoEditor.pak"
+OUT="$(mktemp -d)"
+python tools/extract_game_assets.py --repak repak --pak "$PAK" --output "$OUT/assets"
+python tools/import_game_data.py --input "$OUT/assets" --previous game_data.json --check game_data.json
+```
+
+The extraction helper selects OSB_, OC_, VAN_, SKN_, VP_ and Season_NN asset
+pairs plus `Game.locres`, preserving the case-sensitive `FSD/Content` tree.
+It uses Python/subprocess argument lists, so the same command works on Windows
+with `repak.exe` and Windows paths. For multiple pak files, pass `--pak` in
+base-to-patch order. Later pak files take precedence. Existing output directories
+are refused; the helper never writes into the installation.
+
+To inspect an update, replace `--check game_data.json` with
+`--output /path/to/game_data.next.json`. The destination must be a new file.
+The previous catalog supplies weapon-bank associations and a no-lost-GUID
+check; it does not supply names or forging costs. The importer records the
+English resource SHA-256, preserves explicit name keys, and fails if an old
+schematic disappears. `--input` can be repeated for separately extracted trees
+in base-to-patch order. `--check` compares JSON values without changing files.
+
+Runtime loads the result through explicit Pydantic fields, rejecting unknown
+fields, malformed GUIDs and invalid costs before editing a save.

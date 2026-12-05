@@ -2,21 +2,15 @@ from pathlib import Path
 import struct
 
 import pytest
-from PySide6.QtCore import Qt
 
-from core.controller import Controller
 from core.file_parser import Parser
-from core.file_writer import make_save_file, write_season_data
-from core.game_data import Localizer
+from core.file_writer import write_season_data
 from core.season import season_positions
 from core.state_manager import Stats
-from core.view import EditorUI
 from definitions import SEASON_GUIDS
-from helpers.enums import Status
 
 
 SEASON7 = "FFBB9B9722B47B46B3E678CB06EBE1EC"
-TRICK_SHOT = "150E6FF53A8AD3478D90928744B3C5EB"
 
 
 def with_season7(save_data):

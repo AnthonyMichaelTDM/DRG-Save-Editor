@@ -1,4 +1,5 @@
-from src.main.python.core.state_manager import Stats, Dwarf, Resource, Category, Status
+from src.main.python.core.state_manager import Stats
+from helpers.enums import Dwarf, Resource, Category, Status
 
 
 def test_parse_without_errors(save_data: bytes):

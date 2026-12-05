@@ -20,6 +20,7 @@
             ps: with ps; [
               pyqt6
               pyside6
+              pydantic
             ]
           );
         in
@@ -56,6 +57,7 @@
             ps: with ps; [
               pyqt6
               pyside6
+              pydantic
             ]
           );
         in
