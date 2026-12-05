@@ -2,14 +2,16 @@ from definitions import PROMO_RANKS
 from helpers.overclock import Overclock
 from helpers.enums import Category, Status
 from helpers.datatypes import Item, OcData
-from core.game_data import Localizer, resource_path
+from core.game_data import resource_path
+from core.localization import Localizer
 
 from PySide6.QtCore import QFile, QIODevice, Signal, Qt, QObject, QLocale, QSignalBlocker, QCollator
 from PySide6.QtGui import QAction, QActionGroup, QFocusEvent
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import (QComboBox, QGroupBox, QLabel, QLineEdit,
-                               QListWidget, QPushButton, QTreeWidget, QTreeWidgetItem,
-                               QListWidgetItem, QFileDialog)
+from PySide6.QtWidgets import (
+    QComboBox, QGroupBox, QLabel, QLineEdit, QListWidget, QPushButton,
+    QTreeWidget, QTreeWidgetItem, QListWidgetItem, QFileDialog, QMainWindow,
+)
 
 
 _SORT_COLLATOR = QCollator()
@@ -64,7 +66,7 @@ class EditorUI(QObject):
         self.localizer = Localizer(language)
         self.file_name = ""
         ui_file = QFile(str(resource_path("editor.ui")))
-        if not ui_file.open(QIODevice.ReadOnly):
+        if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
             raise OSError(ui_file.errorString())
 
         # load the UI and do a basic check
@@ -72,8 +74,8 @@ class EditorUI(QObject):
         loader.registerCustomWidget(TextEditFocusChecking)
         widget = loader.load(ui_file, None)
         ui_file.close()
-        if not widget:
-            raise Exception(loader.errorString())
+        if not isinstance(widget, QMainWindow):
+            raise RuntimeError(loader.errorString() or "editor.ui root must be a QMainWindow")
 
         # set the inner widget to the loaded UI
         self.inner = widget
@@ -173,7 +175,7 @@ class EditorUI(QObject):
                     self._captions.append((obj, prop, value))
         self.language_menu = self.inner.menuBar().addMenu("")
         self.language_actions = QActionGroup(self.inner)
-        for code, name in self.localizer.data["languages"].items():
+        for code, name in self.localizer.data.languages.items():
             action = self.language_menu.addAction(name)
             action.setCheckable(True)
             action.setData(code)

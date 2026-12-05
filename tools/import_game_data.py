@@ -1,11 +1,11 @@
-"""Import DRG's cooked UE4 schematic assets and official Game.locres strings.
+"""Rebuild schematic metadata from extracted DRG UE4.27 game assets.
 
-Use repak to extract OSB_*, OC_*, VAN_*, SKN_*, VP_* and Season_0* asset/uexp
-pairs, plus FSD/Content/Localization/Game, into one or more input directories.
-Only Schematic exports are imported: cosmetic IDs are NOT forgeable core IDs.
-The output is new JSON; review it before replacing the bundled catalog.
+Inputs contain FSD/Content, including English Game.locres and paired
+.uasset/.uexp files. See readme.md for read-only extraction on Linux/Windows.
+Only Schematic exports are forgeable core IDs; underlying cosmetic IDs are not.
 """
 import argparse
+import re
 from collections import defaultdict
 from functools import lru_cache
 import hashlib
@@ -167,22 +167,32 @@ RESOURCE_NAMES = {"RES_Credits": "credits", "RES_CARVED_Bismor": "bismor",
                   "RES_CARVED_Umanite": "umanite"}
 
 
-def build_catalog(inputs, previous, languages):
+def build_catalog(inputs, previous, previous_weapon_keys=None):
     paths = {}
     loc_paths = {}
     for base in inputs:
-        for path in (base / "FSD/Content").rglob("*.uasset"):
-            paths["/Game/" + path.relative_to(base / "FSD/Content").as_posix()[:-7]] = path
-        for path in (base / "FSD/Content/Localization/Game").glob("*/Game.locres"):
+        content = base / "FSD/Content"
+        if not content.is_dir():
+            raise ValueError(f"Expected extracted FSD/Content under {base}")
+        for path in sorted(content.rglob("*.uasset")):
+            paths["/Game/" + path.relative_to(content).as_posix()[:-7]] = path
+        for path in sorted((content / "Localization/Game").glob("*/Game.locres")):
             loc_paths[path.parent.name] = path
-    localizations = {lang: read_locres(loc_paths[lang]) for lang in languages}
-    english = localizations["en"]
+    if "en" not in loc_paths:
+        raise ValueError("Missing FSD/Content/Localization/Game/en/Game.locres")
+    english = read_locres(loc_paths["en"])
     old = {guid: (category, item) for category, items in previous.items() for guid, item in items.items()}
     text_index = defaultdict(list)
     for key, (_, text) in english.items():
         text_index[text.casefold()].append(key)
 
     def name_key(text):
+        known = (previous_weapon_keys or {}).get(text)
+        if known is not None:
+            key = tuple(known)
+            if key not in english or english[key][1] != text:
+                raise ValueError(f"Saved resource key no longer matches {text!r}")
+            return key
         # Historic catalog used single quotes around weapon brand names.
         normalized = text.replace("'", '"')
         candidates = [key for key in text_index[text.casefold()] if english[key][1] == text]
@@ -190,11 +200,7 @@ def build_catalog(inputs, previous, languages):
             candidates = text_index[text.casefold()] or text_index[normalized.casefold()]
         if not candidates:
             raise ValueError(f"No official name for {text!r}")
-        # Repeated source strings must have identical translations in supported languages.
-        if len(candidates) > 1:
-            translations = {tuple(localizations[lang].get(k, english[k])[1] for lang in languages) for k in candidates}
-            if len(translations) > 1:
-                raise ValueError(f"Ambiguous official name: {text!r}")
+        # Equivalent English keys are stable; preserve an explicit prior key above.
         return candidates[0]
 
     @lru_cache(maxsize=None)
@@ -252,7 +258,7 @@ def build_catalog(inputs, previous, languages):
             for _ in range(integer(costs)):
                 resource = owner.reference(integer(costs)).rsplit(".", 1)[-1]
                 item["cost"][RESOURCE_NAMES[resource]] = integer(costs)
-            item["asset"] = str(target.path.relative_to(next(base for base in inputs if target.path.is_relative_to(base)))).replace("\\", "/")
+            item["asset"] = target.path.relative_to(next(base for base in inputs if target.path.is_relative_to(base))).as_posix()
             catalog[category][guid] = item
             item_keys[guid] = text_key
     missing = set(old) - {guid for items in catalog.values() for guid in items}
@@ -260,7 +266,7 @@ def build_catalog(inputs, previous, languages):
         raise ValueError(f"Existing schematics missing from extracted resources: {sorted(missing)}")
     seasons = {}
     for key, path in sorted(paths.items()):
-        if not path.stem.startswith("Season_0") or path.stem == "Season_00":
+        if not re.fullmatch(r"Season_\d{2}", path.stem) or path.stem == "Season_00":
             continue
         owner = asset(key)
         export = next(e for e in owner.exports if e["name"] == path.stem)
@@ -271,33 +277,33 @@ def build_catalog(inputs, previous, languages):
         text_key, source = owner.text_key(properties["SeasonName"], english)
         seasons[str(number)] = {"guid": owner.value(properties, "SaveGameID"), "name_key": list(text_key)}
     return {"source": {"format": "DRG UE4.27 cooked assets / Game.locres",
-                       "localization_sha256": {lang: hashlib.sha256(loc_paths[lang].read_bytes()).hexdigest() for lang in languages}},
+                       "localization_sha256": {"en": hashlib.sha256(loc_paths["en"].read_bytes()).hexdigest()}},
             "seasons": seasons, "items": dict(catalog),
             "item_keys": {k: list(v) for k, v in item_keys.items()},
-            "weapon_keys": {k: list(v) for k, v in weapon_keys.items()}}, localizations, name_key
+            "weapon_keys": {k: list(v) for k, v in weapon_keys.items()}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, action="append", required=True)
     parser.add_argument("--previous", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--ui", type=Path, default=Path("localization.json"))
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument("--output", type=Path, help="Write a new catalog; never overwrite")
+    output.add_argument("--check", type=Path, help="Compare against an existing catalog without writing")
     args = parser.parse_args()
-    ui = json.loads(args.ui.read_text(encoding="utf-8"))
-    previous = json.loads(args.previous.read_text(encoding="utf-8"))
-    previous = previous.get("items", previous)
-    catalog, localizations, _ = build_catalog(args.input, previous, list(ui["languages"]))
-    required = {tuple(key) for group in (catalog["item_keys"], catalog["weapon_keys"], ui["game_terms"])
-                for key in group.values()}
-    required.update(tuple(season["name_key"]) for season in catalog["seasons"].values())
-    catalog.update(ui)
-    catalog["translations"] = {lang: {namespace + ":" + key: entries[(namespace, key)][1]
-                                      for namespace, key in sorted(required) if (namespace, key) in entries}
-                               for lang, entries in localizations.items()}
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(catalog, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
+    previous_data = json.loads(args.previous.read_text(encoding="utf-8"))
+    catalog = build_catalog(
+        args.input, previous_data.get("items", previous_data),
+        previous_data.get("weapon_keys", {}),
+    )
+    if args.check:
+        if catalog != json.loads(args.check.read_text(encoding="utf-8")):
+            parser.exit(1, f"Catalog differs from {args.check}\n")
+        print(f"Catalog matches {args.check}")
+    else:
+        with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+            json.dump(catalog, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
     print(json.dumps({"seasons": list(catalog["seasons"]), "items": {k: len(v) for k, v in catalog["items"].items()}}, ensure_ascii=False))
 
 

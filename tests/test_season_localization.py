@@ -5,14 +5,15 @@ import pytest
 from PySide6.QtCore import Qt
 
 from core.controller import Controller
+from core.localization import Localizer
+from core.view import EditorUI
+from helpers.enums import Status
+
 from core.file_parser import Parser
 from core.file_writer import make_save_file, write_season_data
-from core.game_data import Localizer
 from core.season import season_positions
 from core.state_manager import Stats
-from core.view import EditorUI
 from definitions import SEASON_GUIDS
-from helpers.enums import Status
 
 
 SEASON7 = "FFBB9B9722B47B46B3E678CB06EBE1EC"

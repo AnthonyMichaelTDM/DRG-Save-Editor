@@ -2,7 +2,7 @@ from typing import Literal
 
 from core.file_parser import Parser
 from core.game_data import game_data
-from helpers.enums import Dwarf, Resource, Category, Status
+from helpers.enums import Dwarf, Resource, Status
 from helpers.overclock import Overclock
 from helpers.datatypes import Item, OcData
 
@@ -34,31 +34,17 @@ class Stats:
         return max(self.dwarf_promo.values())
 
     def load_guid_dict(self):
-        data = self._reshape_guid_data(game_data()["items"])
-        self.guid_dict = {key: Item(**value) for key, value in data.items()}
-
-    @staticmethod
-    def _reshape_guid_data(data: dict):
-        new_data = {}
-        for k, v in data[Category.WEAPONS.value].items():
-            new_data[k] = {
-                "category": Category.WEAPONS,
-                "dwarf": Dwarf[v["dwarf"].upper()],
-                "name": v["name"],
-                "cost": v.get("cost"),
-                "weapon": v.get("weapon"),
-            }
-        for category_name in data.keys():
-            if category_name != Category.WEAPONS:
-                for k, v in data[category_name].items():
-                    new_data[k] = {
-                        "category": Category(category_name),
-                        "dwarf": Dwarf[v["dwarf"].upper()],
-                        "name": v["name"],
-                        "cost": v.get("cost"),
-                        "weapon": v.get("weapon"),
-                    }
-        return new_data
+        self.guid_dict = {
+            guid: Item(
+                category=category,
+                dwarf=schematic.dwarf,
+                name=schematic.name,
+                cost=schematic.cost.model_dump(exclude_unset=True),
+                weapon=schematic.weapon,
+            )
+            for category, items in game_data().items.items()
+            for guid, schematic in items.items()
+        }
 
     def build_oc_data(self) -> OcData:
         oc_data = OcData()
