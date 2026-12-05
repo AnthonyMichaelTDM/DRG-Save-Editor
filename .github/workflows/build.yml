@@ -25,11 +25,11 @@ jobs:
 
       - name: Run PyInstaller
         run: |
-          pyinstaller --name=DRG-Save-Editor --console --onefile --noconfirm src/main/python/main.py --add-data "editor.ui;." --add-data "guids.json;."
+          pyinstaller --name=DRG-Save-Editor --console --onefile --noconfirm src/main/python/main.py --add-data "editor.ui;." --add-data "game_data.json;."
 
       - name: Copy required files
         run: |
-          copy guids.json dist/
+          copy game_data.json dist/
           copy editor.ui dist/
           copy readme.md dist/
 
@@ -62,11 +62,11 @@ jobs:
 
       - name: Run PyInstaller
         run: |
-          pyinstaller --name=DRG-Save-Editor --console --onefile --noconfirm src/main/python/main.py --add-data "editor.ui:." --add-data "guids.json:."
+          pyinstaller --name=DRG-Save-Editor --console --onefile --noconfirm src/main/python/main.py --add-data "editor.ui:." --add-data "game_data.json:."
 
       - name: Copy required files
         run: |
-          cp guids.json dist/
+          cp game_data.json dist/
           cp editor.ui dist/
           cp readme.md dist/
 
