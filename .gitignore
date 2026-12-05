@@ -130,3 +130,7 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Local task records, extracted game assets and isolated verification tools
+/goal/
+/goal-*/
