@@ -2,14 +2,16 @@ from definitions import PROMO_RANKS
 from helpers.overclock import Overclock
 from helpers.enums import Category, Status
 from helpers.datatypes import Item, OcData
-from core.game_data import Localizer, resource_path
+from core.game_data import resource_path
+from core.localization import Localizer
 
 from PySide6.QtCore import QFile, QIODevice, Signal, Qt, QObject, QLocale, QSignalBlocker, QCollator
 from PySide6.QtGui import QAction, QActionGroup, QFocusEvent
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import (QComboBox, QGroupBox, QLabel, QLineEdit,
-                               QListWidget, QPushButton, QTreeWidget, QTreeWidgetItem,
-                               QListWidgetItem, QFileDialog, QMainWindow)
+from PySide6.QtWidgets import (
+    QComboBox, QGroupBox, QLabel, QLineEdit, QListWidget, QPushButton,
+    QTreeWidget, QTreeWidgetItem, QListWidgetItem, QFileDialog, QMainWindow,
+)
 
 
 _SORT_COLLATOR = QCollator()
@@ -175,7 +177,7 @@ class EditorUI(QObject):
         ]
         self.language_menu = self.inner.menuBar().addMenu("")
         self.language_actions = QActionGroup(self.inner)
-        for code, name in self.localizer.data["languages"].items():
+        for code, name in self.localizer.data.languages.items():
             action = self.language_menu.addAction(name)
             action.setCheckable(True)
             action.setData(code)

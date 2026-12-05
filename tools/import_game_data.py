@@ -1,9 +1,8 @@
-"""Import DRG's cooked UE4 schematic assets and official Game.locres strings.
+"""Rebuild schematic metadata from extracted DRG UE4.27 game assets.
 
-Use repak to extract OSB_*, OC_*, VAN_*, SKN_*, VP_* and Season_0* asset/uexp
-pairs, plus FSD/Content/Localization/Game, into one or more input directories.
-Only Schematic exports are imported: cosmetic IDs are NOT forgeable core IDs.
-The output is new JSON; review it before replacing the bundled catalog.
+Inputs contain FSD/Content, including English Game.locres and paired
+.uasset/.uexp files. See readme.md for read-only extraction on Linux/Windows.
+Only Schematic exports are forgeable core IDs; underlying cosmetic IDs are not.
 """
 import argparse
 import re
@@ -193,15 +192,21 @@ def resolve_name_key(text, english, text_index, localizations, languages, previo
     return candidates[0]
 
 
-def build_catalog(inputs, previous, languages, previous_weapon_keys=None):
+def build_catalog(inputs, previous, previous_weapon_keys=None):
     paths = {}
     loc_paths = {}
     for base in inputs:
-        for path in (base / "FSD/Content").rglob("*.uasset"):
-            paths["/Game/" + path.relative_to(base / "FSD/Content").as_posix()[:-7]] = path
-        for path in (base / "FSD/Content/Localization/Game").glob("*/Game.locres"):
+        content = base / "FSD/Content"
+        if not content.is_dir():
+            raise ValueError(f"Expected extracted FSD/Content under {base}")
+        for path in sorted(content.rglob("*.uasset")):
+            paths["/Game/" + path.relative_to(content).as_posix()[:-7]] = path
+        for path in sorted((content / "Localization/Game").glob("*/Game.locres")):
             loc_paths[path.parent.name] = path
-    localizations = {lang: read_locres(loc_paths[lang]) for lang in languages}
+    if "en" not in loc_paths:
+        raise ValueError("Missing FSD/Content/Localization/Game/en/Game.locres")
+    localizations = {language: read_locres(path) for language, path in loc_paths.items()}
+    languages = list(localizations)
     english = localizations["en"]
     old = {guid: (category, item) for category, items in previous.items() for guid, item in items.items()}
     text_index = defaultdict(list)
@@ -266,7 +271,7 @@ def build_catalog(inputs, previous, languages, previous_weapon_keys=None):
             for _ in range(integer(costs)):
                 resource = owner.reference(integer(costs)).rsplit(".", 1)[-1]
                 item["cost"][RESOURCE_NAMES[resource]] = integer(costs)
-            item["asset"] = str(target.path.relative_to(next(base for base in inputs if target.path.is_relative_to(base)))).replace("\\", "/")
+            item["asset"] = target.path.relative_to(next(base for base in inputs if target.path.is_relative_to(base))).as_posix()
             catalog[category][guid] = item
             item_keys[guid] = text_key
     missing = set(old) - {guid for items in catalog.values() for guid in items}
@@ -285,114 +290,34 @@ def build_catalog(inputs, previous, languages, previous_weapon_keys=None):
         text_key, source = owner.text_key(properties["SeasonName"], english)
         seasons[str(number)] = {"guid": owner.value(properties, "SaveGameID"), "name_key": list(text_key)}
     return {"source": {"format": "DRG UE4.27 cooked assets / Game.locres",
-                       "localization_sha256": {lang: hashlib.sha256(loc_paths[lang].read_bytes()).hexdigest() for lang in languages}},
+                       "localization_sha256": {"en": hashlib.sha256(loc_paths["en"].read_bytes()).hexdigest()}},
             "seasons": seasons, "items": dict(catalog),
             "item_keys": {k: list(v) for k, v in item_keys.items()},
-            "weapon_keys": {k: list(v) for k, v in weapon_keys.items()}}, localizations
+            "weapon_keys": {k: list(v) for k, v in weapon_keys.items()}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, action="append", required=True)
     parser.add_argument("--previous", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--locales-output", type=Path,
-                        help="Write new locales to a separate runtime bundle")
-    parser.add_argument("--ui", type=Path, default=Path("localization.json"))
-    parser.add_argument("--editor-locales", type=Path, default=Path("editor_locales.json"))
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument("--output", type=Path, help="Write a new catalog; never overwrite")
+    output.add_argument("--check", type=Path, help="Compare against an existing catalog without writing")
     args = parser.parse_args()
-    ui = json.loads(args.ui.read_text(encoding="utf-8"))
-    editor_locales = json.loads(args.editor_locales.read_text(encoding="utf-8"))
-    ui["editor_translations"].update(editor_locales)
     previous_data = json.loads(args.previous.read_text(encoding="utf-8"))
-    previous = previous_data.get("items", previous_data)
-    base_languages = set(previous_data.get("languages", {}))
-    language_order = list(ui["languages"])
-    base_language_order = [lang for lang in language_order if lang in base_languages]
-    additional_language_order = [lang for lang in language_order if lang not in base_languages]
-    if base_languages - set(language_order):
-        raise ValueError("localization.json must retain every language in --previous")
-    if set(editor_locales) != set(additional_language_order):
-        raise ValueError("Editor locale translations must match the new locales in localization.json")
-    editor_keys = set(ui["editor_translations"]["en"])
-    for language, entries in editor_locales.items():
-        if set(entries) != editor_keys:
-            raise ValueError(f"Incomplete editor translations for {language}")
-    if args.locales_output and (not base_language_order or not additional_language_order):
-        raise ValueError("--locales-output requires existing base locales and at least one new locale")
-
-    catalog, localizations = build_catalog(
-        args.input, previous, language_order, previous_data.get("weapon_keys", {})
+    catalog = build_catalog(
+        args.input, previous_data.get("items", previous_data),
+        previous_data.get("weapon_keys", {}),
     )
-    localization_hashes = dict(catalog["source"]["localization_sha256"])
-    required = {tuple(key) for group in (catalog["item_keys"], catalog["weapon_keys"], ui["game_terms"])
-                for key in group.values()}
-    required.update(tuple(season["name_key"]) for season in catalog["seasons"].values())
-    catalog.update(ui)
-    translations = {lang: {namespace + ":" + key: entries[(namespace, key)][1]
-                           for namespace, key in sorted(required) if (namespace, key) in entries}
-                    for lang, entries in localizations.items()}
-    coverage = {lang: {"required": len(required),
-                       "translated": sum(key in entries for key in required),
-                       "missing": sum(key not in entries for key in required)}
-                for lang, entries in localizations.items()}
-    catalog["source"]["translation_coverage"] = coverage
-
-    if args.locales_output:
-        catalog["languages"] = {lang: ui["languages"][lang] for lang in base_language_order}
-        catalog["editor_translations"] = {
-            lang: ui["editor_translations"][lang] for lang in base_language_order
-        }
-        catalog["translations"] = {lang: translations[lang] for lang in base_language_order}
-        catalog["source"]["localization_sha256"] = {
-            lang: catalog["source"]["localization_sha256"][lang]
-            for lang in base_language_order
-        }
-
-        previous_terms = previous_data.get("game_terms", {})
-        additional_terms = {source: key for source, key in ui["game_terms"].items()
-                            if source not in previous_terms}
-        additional_term_keys = {":".join(key) for key in additional_terms.values()}
-        locale_translations = {
-            lang: translations[lang] for lang in additional_language_order
-        }
-        for lang in base_language_order:
-            extra = {key: translations[lang][key] for key in additional_term_keys
-                     if key in translations[lang]}
-            if extra:
-                locale_translations[lang] = extra
-
-        locale_bundle = {
-            "languages": {
-                lang: ui["languages"][lang] for lang in additional_language_order
-            },
-            "game_terms": additional_terms,
-            "translations": locale_translations,
-            "editor_translations": {
-                lang: ui["editor_translations"][lang]
-                for lang in additional_language_order
-            },
-            "source": {
-                "format": catalog["source"]["format"],
-                "localization_sha256": {
-                    lang: localization_hashes[lang]
-                    for lang in additional_language_order
-                },
-                "translation_coverage": coverage,
-            },
-        }
-        with args.locales_output.open("x", encoding="utf-8") as stream:
-            json.dump(locale_bundle, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
+    if args.check:
+        if catalog != json.loads(args.check.read_text(encoding="utf-8")):
+            parser.exit(1, f"Catalog differs from {args.check}\n")
+        print(f"Catalog matches {args.check}")
     else:
-        catalog["translations"] = translations
-
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(catalog, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
-    print(json.dumps({"seasons": list(catalog["seasons"]),
-                      "items": {k: len(v) for k, v in catalog["items"].items()},
-                      "locales": coverage}, ensure_ascii=False))
+        with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+            json.dump(catalog, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+    print(json.dumps({"seasons": list(catalog["seasons"]), "items": {k: len(v) for k, v in catalog["items"].items()}}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

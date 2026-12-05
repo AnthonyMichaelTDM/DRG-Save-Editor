@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel
 
 from core.controller import Controller
-from core.game_data import Localizer
+from core.localization import Localizer
 from core.state_manager import Stats
 from core.view import EditorUI
 
@@ -70,7 +70,7 @@ def test_supported_locales_render_official_names_and_preserve_ui_state(qtbot, sa
         assert core.text(0) == overclock_name
         assert widget.localizer.item_name(FLAMING_HOT, "") == skin_name
         assert widget.actionSave_changes.text() == (
-            widget.localizer.data["editor_translations"][language]["Save changes"]
+            widget.localizer.data.editor_translations[language]["Save changes"]
         )
         assert widget.overclock_tree.currentItem() is core
         assert widget.credits_text.text() == "98765"
@@ -88,14 +88,14 @@ def test_supported_locales_render_official_names_and_preserve_ui_state(qtbot, sa
 
 def test_locale_bundle_keeps_editor_labels_complete_and_tracks_official_fallbacks():
     localizer = Localizer("en")
-    assert set(localizer.data["languages"]) == set(GAME_NAMES)
-    english_labels = set(localizer.data["editor_translations"]["en"])
+    assert set(localizer.data.languages) == set(GAME_NAMES)
+    english_labels = set(localizer.data.editor_translations["en"])
     for language in GAME_NAMES:
-        assert set(localizer.data["editor_translations"][language]) == english_labels
-        coverage = localizer.data["locale_source"]["translation_coverage"][language]
-        assert coverage["translated"] + coverage["missing"] == coverage["required"]
-    assert localizer.data["locale_source"]["translation_coverage"]["ko"]["missing"] == 0
-    assert localizer.data["locale_source"]["translation_coverage"]["ar"]["missing"] > 0
+        assert set(localizer.data.editor_translations[language]) == english_labels
+        coverage = localizer.data.source.translation_coverage[language]
+        assert coverage.translated + coverage.missing == coverage.required
+    assert localizer.data.source.translation_coverage["ko"].missing == 0
+    assert localizer.data.source.translation_coverage["ar"].missing > 0
 
     arabic = Localizer("ar")
     assert arabic.item_name("041C5654EDE9584DA5D9F90FD78E5A00", "fallback") == "Mighty Pelt"

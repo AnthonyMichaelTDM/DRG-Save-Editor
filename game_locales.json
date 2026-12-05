@@ -5404,6 +5404,9 @@
   "source": {
     "format": "DRG UE4.27 cooked assets / Game.locres",
     "localization_sha256": {
+      "en": "606ed75b209a087c98557d4a3f560b5eef43b1dcdb931ea8ea5c45700ccfafd8",
+      "zh-CN": "823691bbae9dea637cf2db101611bd1502a0c6f74fb613a078147b59f98f4cf7",
+      "zh-TW": "6f272e7df934be7d9dd1f1ca35bfb8d5c869e0561fc3504a4f645bc6df2373d5",
       "ar": "66a583dd1754ea7e69901c0e70244aad18e0e828a7d45fe53bfea27d1894a2bc",
       "de": "4e7c81005c18d9acfe98e1ca9df1931832593398ccc2a9ae4565039765c98549",
       "es-419": "efe5d4b9f4a82a41b3f36060b0c2414ad5cb2984ffb2258da56e3d2617e5c7ea",

@@ -2,6 +2,8 @@
 # global constants
 
 
+import re
+
 from core.game_data import game_data
 
 from helpers.enums import Resource
@@ -173,9 +175,11 @@ RESOURCE_GUIDS: dict[Resource, str] = {
 
 XP_PER_SEASON_LEVEL: int = 5000
 
+GUID_RE: re.Pattern[str] = re.compile(r".*\(([0-9A-F]*)\)")
+
 
 SEASON_GUIDS: dict[int, str] = {
-    int(number): season["guid"] for number, season in game_data()["seasons"].items()
+    number: season.guid for number, season in game_data().seasons.items()
 }
 
 LATEST_SEASON: int = list(SEASON_GUIDS.keys())[-1]
