@@ -96,6 +96,7 @@ Some notes:
   - Import official forging costs for cosmetics as well as weapons.
   - Validate the official schematic catalog with Pydantic models, including forging costs.
   - Keep catalog data independent of editor translations and support read-only regeneration checks.
+  - Use the spare space before class level inputs for translated labels, avoiding clipping with Linux fonts.
 
 - v1.10.0
   - assorted bug fixes and maintenance (#112, #113)

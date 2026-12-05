@@ -917,7 +917,7 @@
       <rect>
        <x>201</x>
        <y>22</y>
-       <width>33</width>
+       <width>42</width>
        <height>22</height>
       </rect>
      </property>
@@ -1105,7 +1105,7 @@
       <rect>
        <x>201</x>
        <y>56</y>
-       <width>33</width>
+       <width>42</width>
        <height>22</height>
       </rect>
      </property>
@@ -1293,7 +1293,7 @@
       <rect>
        <x>201</x>
        <y>90</y>
-       <width>33</width>
+       <width>42</width>
        <height>22</height>
       </rect>
      </property>
@@ -1481,7 +1481,7 @@
       <rect>
        <x>201</x>
        <y>124</y>
-       <width>33</width>
+       <width>42</width>
        <height>22</height>
       </rect>
      </property>
