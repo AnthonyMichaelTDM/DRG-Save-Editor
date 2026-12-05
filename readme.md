@@ -76,12 +76,27 @@ Some notes:
 
 - There is a context menu in the overclock tree listing to add overclocks to the inventory
 - You can CTRL+Click on overclocks to select more than one
+- The language menu includes English, Simplified and Traditional Chinese, Arabic, German, Latin American and European Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish and Ukrainian. Interface labels have full translations for each supported language.
+- Item, weapon, cosmetic and season names use the selected language's official game `Game.locres` strings. Where that resource has no translation for a key, the game-provided English name is used; no item names are machine-translated. The imported bundle records per-language key coverage.
+- Season 7 **Contingency Protocol / 应急预案** is supported. Only seasons already present in the loaded save are editable; missing seasons are not fabricated.
+- The forgeable catalog contains 182 weapon overclocks and 348 cosmetic schematics. GUIDs are stored independently of translated labels; inventory tooltips show the GUID. This does not unlock arbitrary DLC, wardrobe items or season rewards outside the existing schematic editor.
 - Changing XP values will update the other relevant fields when the focus changes (i.e., click on a different part of the program or another program entirely)
 - If you have promotions beyond Legendary 3 those promotions will be preserved as long as the drop-down is set to "Legendary 3+". If you don't have enough promotions for a specific dwarf and set them to "Legendary 3+" it will keep whatever the original value was.
 
 ![main_screen](sshot.png)
 
 ## Changelog
+
+- Unreleased
+  - Import Season 7 GUID and official names from the game package; add 22 weapon overclocks missing from the previous catalog.
+  - Add 17 editor languages; use official per-locale game names and record missing `Game.locres` translations with the game's English fallback.
+  - Use one tagged-property locator for season reading and writing, including single-season saves; reject malformed season fields rather than writing fixed offsets.
+  - Preserve edits when switching language; use stable GUIDs/status values for inventory actions and filters.
+  - Keep the original English-name sort order across languages, including inventory sorting and the original status-filter positions.
+  - Import official forging costs for cosmetics as well as weapons.
+  - Validate the official schematic catalog with Pydantic models, including forging costs.
+  - Keep catalog data independent of editor translations and support read-only regeneration checks.
+  - Use the spare space before class level inputs for translated labels, avoiding clipping with Linux fonts.
 
 - v1.10.0
   - assorted bug fixes and maintenance (#112, #113)
@@ -176,3 +191,70 @@ Some notes:
 - Weapon modification support
 - Milestone support
 - Bells & Whistles
+
+## Reproducing the official schematic catalog
+
+The source is your installed game's cooked UE4.27 `.uasset`/`.uexp` metadata
+and English `Game.locres`, not a web service or a personal save. The catalog
+contains schematic GUIDs, official English names, costs and source resource
+keys. Translated display strings belong to the separate localization PR.
+
+Use the same game build to reproduce the bundled catalog. On Linux, select
+the game directory in your Steam/Proton library; on Windows, select the Steam
+installation. No Windows API is used by the importer. Do not copy game assets
+into this repository or release packages.
+
+Install [repak](https://github.com/trumank/repak) (v0.2.3 was used), Python 3.12+
+and the editor requirements. `repak unpack -i` accepts paths/prefixes, not
+shell globs. Extract to a new directory outside the game installation. This
+Linux shell example keeps the source pak read-only:
+
+```sh
+PAK="/path/to/Deep Rock Galactic/FSD/Content/Paks/FSD-WindowsNoEditor.pak"
+OUT="$(mktemp -d)"
+python tools/extract_game_assets.py --repak repak --pak "$PAK" --output "$OUT/assets"
+python tools/import_game_data.py --input "$OUT/assets" --previous game_data.json --check game_data.json
+```
+
+The extraction helper selects OSB_, OC_, VAN_, SKN_, VP_ and Season_NN asset
+pairs plus `Game.locres`, preserving the case-sensitive `FSD/Content` tree.
+It uses Python/subprocess argument lists, so the same command works on Windows
+with `repak.exe` and Windows paths. For multiple pak files, pass `--pak` in
+base-to-patch order. Later pak files take precedence. Existing output directories
+are refused; the helper never writes into the installation.
+
+To inspect an update, replace `--check game_data.json` with
+`--output /path/to/game_data.next.json`. The destination must be a new file.
+The previous catalog supplies weapon-bank associations and a no-lost-GUID
+check; it does not supply names or forging costs. The importer records the
+English resource SHA-256, preserves explicit name keys, and fails if an old
+schematic disappears. `--input` can be repeated for separately extracted trees
+in base-to-patch order. `--check` compares JSON values without changing files.
+
+Runtime loads the result through explicit Pydantic fields, rejecting unknown
+fields, malformed GUIDs and invalid costs before editing a save.
+
+## Updating display translations
+
+The language-independent catalog remains in `game_data.json`. The runtime loads
+English, Simplified Chinese and Traditional Chinese from `base_locales.json`,
+then adds 14 languages and additional official rank names from `game_locales.json`.
+Both bundles are packaged by PyInstaller and Nix alongside `editor.ui` and the catalog.
+`localization.json` contains supported locales, official UI resource keys and
+the three base editor translations; `editor_locales.json` supplies the other 14.
+These are importer inputs, not duplicate runtime catalogs.
+
+After the extraction above, regenerate only display text with:
+
+```sh
+python -m tools.import_localization --input "$OUT/assets" --languages en zh-CN zh-TW --output base_locales.next.json
+python -m tools.import_localization --input "$OUT/assets" --editor-locales editor_locales.json --base-locales base_locales.json --output game_locales.next.json
+```
+
+Review each generated file before replacing its bundle. The second command emits
+only differences from the selected base, while recording resource hashes and
+coverage for all 17 languages. For missing official translations, the runtime
+falls back to the official English name. Neither command rewrites IDs or forging costs.
+
+Season 7 tests substitute its official GUID into the repository's older saves;
+they do not prove an edited save has been loaded successfully by the game.

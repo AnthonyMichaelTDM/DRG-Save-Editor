@@ -1,0 +1,410 @@
+{
+  "languages": {
+    "en": "English",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ar": "العربية",
+    "de": "Deutsch",
+    "es-419": "Español (Latinoamérica)",
+    "es-ES": "Español (España)",
+    "fr": "Français",
+    "it": "Italiano",
+    "ja": "日本語",
+    "ko": "한국어",
+    "nl": "Nederlands",
+    "pl": "Polski",
+    "pt-BR": "Português (Brasil)",
+    "ru": "Русский",
+    "tr": "Türkçe",
+    "uk": "Українська"
+  },
+  "game_terms": {
+    "Barley Bulb": [
+      "",
+      "2D491DDD42FD4EE753B06B8BAD4BAB99"
+    ],
+    "Bismor": [
+      "",
+      "1B34CC5E4C279BB236EF249E6EBA5A14"
+    ],
+    "Croppa": [
+      "",
+      "A35FACD244DC0BA20F4A0BB551869C01"
+    ],
+    "Data Cells": [
+      "",
+      "0CF4A86141A18D049F8EFFAFFF0287E4"
+    ],
+    "Driller": [
+      "",
+      "4D3471914F23AAF9DD4A2B8717005825"
+    ],
+    "Engineer": [
+      "",
+      "557B7EB44677735667D69AB01F9300F1"
+    ],
+    "Enor Pearl": [
+      "",
+      "16DCDB294C7F5CA93278148D86D58A9F"
+    ],
+    "Error Cubes": [
+      "",
+      "963F390C4B1DEDEFA5E529839C3BE01A"
+    ],
+    "Gunner": [
+      "",
+      "4C1A7FC84F98339003C97F812F9C0453"
+    ],
+    "Jadiz": [
+      "",
+      "43EB9F404397A6E9CEE21A8FF7422C25"
+    ],
+    "Magnite": [
+      "",
+      "1363ACF8485A07DB300F158F720F6775"
+    ],
+    "Malt Star": [
+      "",
+      "1244D8594E2C090D0905D9847261F612"
+    ],
+    "Miscellaneous": [
+      "",
+      "DB71FB074900D1699DB701A60FED5906"
+    ],
+    "Phazyonite": [
+      "",
+      "5AEE45F34F4865700852EFA85CA115A2"
+    ],
+    "Scout": [
+      "",
+      "44DD872140CFD72D758CF982633BC3E6"
+    ],
+    "Scrip": [
+      "",
+      "05D8534E4B5F82F51001A8B95E071509"
+    ],
+    "Starch Nut": [
+      "",
+      "A220FA554B21E9C0A323F399463DCFA6"
+    ],
+    "Umanite": [
+      "",
+      "9C0D06AC4EA9C5D7423BE687BFF8AF48"
+    ],
+    "Yeast Cone": [
+      "",
+      "CC1462984CC41E13F66831B5C7262A50"
+    ],
+    "Language": [
+      "",
+      "D4B120F444DFF939CAC1DCAB4FE9E973"
+    ],
+    "Lord of the Deep": [
+      "",
+      "0DD3E45C4C1E6AD379417C922633499D"
+    ],
+    "All": [
+      "",
+      "9D4A6C964766878937146DACFC05C03D"
+    ],
+    "Credits": [
+      "",
+      "0922E8F44A07E503D613EF9FF743409F"
+    ],
+    "Blank Cores": [
+      "Schematics",
+      "BlankMatrixCore"
+    ],
+    "Overclocks": [
+      "Schematics",
+      "Overclocks"
+    ],
+    "Overclock": [
+      "Schematics",
+      "Overclock"
+    ],
+    "Season": [
+      "SeasonTexts",
+      "Season"
+    ],
+    "Seasonal": [
+      "",
+      "54CE1C064A77BC993E3C0981523E4648"
+    ],
+    "Lvl:": [
+      "Progression",
+      "Level"
+    ],
+    "Promotion:": [
+      "",
+      "D719A1FC4106A74F6CC295822915754A"
+    ],
+    "Cosmetic - Beard": [
+      "Vanity",
+      "Beard"
+    ],
+    "Cosmetic - Headwear": [
+      "Vanity",
+      "Headwear"
+    ],
+    "Cosmetic - Moustache": [
+      "Vanity",
+      "Moustache"
+    ],
+    "Cosmetic - Sideburns": [
+      "Vanity",
+      "Sideburns"
+    ],
+    "Victory Moves": [
+      "Vanity",
+      "VictoryPoses"
+    ],
+    "Greenbeard": [
+      "",
+      "38DD098A4A6E40695F2C4C80D971BF01"
+    ],
+    "Rock Hauler": [
+      "",
+      "092BA72C42C81298A274AEB3CE9D4226"
+    ],
+    "Cave Runner": [
+      "",
+      "0C5869BF4DAA78A27B4CA699A472378F"
+    ],
+    "Stone Breaker": [
+      "",
+      "62E72B424722AB941DA930B36D416481"
+    ],
+    "Pit Delver": [
+      "",
+      "C18D93F9482094575F865A86AE0ACEB2"
+    ],
+    "Rookie Miner": [
+      "",
+      "796977224BA54746E5579E850E590234"
+    ],
+    "Authorized Miner": [
+      "",
+      "39B26B4F4EDE4FB0D90C42AC3279C05D"
+    ],
+    "Senior Miner": [
+      "",
+      "2F5BD299444FB337A6E0279BAFB74AC2"
+    ],
+    "Professional Miner": [
+      "",
+      "572BCE714FB67F769DC2C890B03B46CA"
+    ],
+    "Veteran Miner": [
+      "",
+      "065E398D453B7309A82A4387F0D1061C"
+    ],
+    "Expert Miner": [
+      "",
+      "04885E9645973670747FCBA06F079F4E"
+    ],
+    "Elite Miner": [
+      "",
+      "29A061CF4D41561E727195BF57A6E007"
+    ],
+    "Supreme Miner": [
+      "",
+      "2456A1824A3A51FEF28CEFA7BE617122"
+    ],
+    "Master Miner": [
+      "",
+      "288C46A3484F9370CBD8D68B44AC0A58"
+    ],
+    "Epic Miner": [
+      "",
+      "196BEAA64DE11CAEF645B7AE2ECEC8B4"
+    ],
+    "Legendary Miner": [
+      "",
+      "000659A84215FF81E92BADB73F941FB6"
+    ],
+    "Mythic Miner": [
+      "",
+      "0FBA666C42865724B52711AE1D5B713E"
+    ],
+    "Stone Guard": [
+      "",
+      "13AD28F84B4A1BB0A52512A47E0E2A20"
+    ],
+    "Honor Guard": [
+      "",
+      "46C5C8874C77C573AFA4E99C4B592D70"
+    ],
+    "Iron Guard": [
+      "",
+      "3B73F3D24D471627CDFD0683F52FBE3B"
+    ],
+    "Giant Guard": [
+      "",
+      "112771D540E8B028CF5A43827B425155"
+    ],
+    "Night Carver": [
+      "",
+      "42C864C7458FCA7F8441C09239D5A04F"
+    ],
+    "Longbeard": [
+      "",
+      "25DCF77944CE98AD0B8CE78DA5C5C6B0"
+    ],
+    "Gilded Master": [
+      "",
+      "3A53CF624C7E671A6AF10CB5625AE2B5"
+    ],
+    "Silver": [
+      "",
+      "C47F82C0468F7C989C5243822A3CC4FB"
+    ],
+    "Diamond": [
+      "",
+      "8E9614634FF2B87C175000B0137B1120"
+]
+  },
+  "editor_translations": {
+    "en": {
+      "DRG Save Editor": "DRG Save Editor",
+      "Main": "File",
+      "Mass Actions": "Mass Actions",
+      "Open save file": "Open save file",
+      "Open Save File...": "Open Save File...",
+      "Player Save Files (*.sav);;All Files (*.*)": "Player Save Files (*.sav);;All Files (*.*)",
+      "Save changes": "Save changes",
+      "Reset to original values": "Reset to original values",
+      "Add overclock crafting materials": "Add overclock crafting materials",
+      "Set All Classes to 25": "Set All Classes to 25",
+      "Set all available weapon maintenance to max level": "Max weapon maintenance",
+      "XP operations": "Experience",
+      "Mineral operations": "Resources",
+      "Weapon maintenance operations": "Weapon maintenance",
+      "Brewing operations": "Brewing resources",
+      "Misc operations": "Other resources",
+      "Minerals": "Minerals",
+      "Brewing": "Brewing",
+      "Perk Points": "Perk Points",
+      "Experience Points": "Experience Points",
+      "Lvl Progress": "Level Progress",
+      "Progress:": "Progress:",
+      "Acquired but Unforged": "Acquired but Unforged",
+      "Add to Inventory >>>": "Add to Inventory",
+      "Remove All": "Remove All",
+      "Remove Selected": "Remove Selected",
+      "Status": "Status",
+      "GUID": "GUID",
+      "Unacquired": "Unacquired",
+      "Unforged": "Unforged",
+      "Forged": "Forged",
+      "Weapons": "Weapons",
+      "Weapon Skins": "Weapon Paintjobs",
+      "Cosmetic": "Cosmetic",
+      "Unknown": "Unknown",
+      "No dwarf promoted yet": "No dwarf promoted yet",
+      "Classes": "Classes",
+      "Classes - Rank {rank} {progress}/3, {title}": "Classes - Rank {rank} {progress}/3, {title}",
+      "None": "None",
+      "Bronze": "Bronze",
+      "Silver": "Silver",
+      "Gold": "Gold",
+      "Platinum": "Platinum",
+      "Diamond": "Diamond",
+      "Legendary": "Legendary"
+    },
+    "zh-CN": {
+      "DRG Save Editor": "深岩银河存档编辑器",
+      "Main": "文件",
+      "Mass Actions": "批量操作",
+      "Open save file": "打开存档",
+      "Open Save File...": "打开存档…",
+      "Player Save Files (*.sav);;All Files (*.*)": "玩家存档 (*.sav);;所有文件 (*.*)",
+      "Save changes": "保存修改",
+      "Reset to original values": "恢复读取时的数值",
+      "Add overclock crafting materials": "补足锻造材料",
+      "Set All Classes to 25": "所有职业升至 25 级",
+      "Set all available weapon maintenance to max level": "武器保养升至最高级",
+      "XP operations": "经验操作",
+      "Mineral operations": "资源操作",
+      "Weapon maintenance operations": "武器保养",
+      "Brewing operations": "酿造材料操作",
+      "Misc operations": "其他资源操作",
+      "Minerals": "矿物",
+      "Brewing": "酿造材料",
+      "Perk Points": "特长点数",
+      "Experience Points": "经验值",
+      "Lvl Progress": "当前等级经验",
+      "Progress:": "进度：",
+      "Acquired but Unforged": "已拥有 · 未锻造",
+      "Add to Inventory >>>": "加入库存",
+      "Remove All": "移除全部",
+      "Remove Selected": "移除选中",
+      "Status": "状态",
+      "GUID": "GUID",
+      "Unacquired": "未拥有",
+      "Unforged": "未锻造",
+      "Forged": "已锻造",
+      "Weapons": "武器",
+      "Weapon Skins": "武器涂装",
+      "Cosmetic": "外观",
+      "Unknown": "未知物品",
+      "No dwarf promoted yet": "尚无已晋升的矮人",
+      "Classes": "职业",
+      "Classes - Rank {rank} {progress}/3, {title}": "职业 · 等级 {rank} · {progress}/3 · {title}",
+      "None": "未晋升",
+      "Bronze": "青铜",
+      "Silver": "白银",
+      "Gold": "黄金",
+      "Platinum": "白金",
+      "Diamond": "钻石",
+      "Legendary": "传奇"
+    },
+    "zh-TW": {
+      "DRG Save Editor": "深岩銀河存檔編輯器",
+      "Main": "檔案",
+      "Mass Actions": "批次操作",
+      "Open save file": "開啟存檔",
+      "Open Save File...": "開啟存檔…",
+      "Player Save Files (*.sav);;All Files (*.*)": "玩家存檔 (*.sav);;所有檔案 (*.*)",
+      "Save changes": "儲存變更",
+      "Reset to original values": "還原讀取時的數值",
+      "Add overclock crafting materials": "補足鍛造材料",
+      "Set All Classes to 25": "所有職業升至 25 級",
+      "Set all available weapon maintenance to max level": "武器保養升至最高級",
+      "XP operations": "經驗操作",
+      "Mineral operations": "資源操作",
+      "Weapon maintenance operations": "武器保養",
+      "Brewing operations": "釀造材料操作",
+      "Misc operations": "其他資源操作",
+      "Minerals": "礦物",
+      "Brewing": "釀造材料",
+      "Perk Points": "特長點數",
+      "Experience Points": "經驗值",
+      "Lvl Progress": "目前等級經驗",
+      "Progress:": "進度：",
+      "Acquired but Unforged": "已擁有 · 未鍛造",
+      "Add to Inventory >>>": "加入庫存",
+      "Remove All": "移除全部",
+      "Remove Selected": "移除選取",
+      "Status": "狀態",
+      "GUID": "GUID",
+      "Unacquired": "未擁有",
+      "Unforged": "未鍛造",
+      "Forged": "已鍛造",
+      "Weapons": "武器",
+      "Weapon Skins": "武器塗裝",
+      "Cosmetic": "外觀",
+      "Unknown": "未知物品",
+      "No dwarf promoted yet": "尚無已晉升的矮人",
+      "Classes": "職業",
+      "Classes - Rank {rank} {progress}/3, {title}": "職業 · 階級 {rank} · {progress}/3 · {title}",
+      "None": "未晉升",
+      "Bronze": "銅階",
+      "Silver": "銀階",
+      "Gold": "金階",
+      "Platinum": "白金",
+      "Diamond": "鑽石",
+      "Legendary": "傳奇"
+    }
+  }
+}

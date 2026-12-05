@@ -4,6 +4,8 @@
 
 import re
 
+from core.game_data import game_data
+
 from helpers.enums import Resource
 
 
@@ -175,14 +177,9 @@ XP_PER_SEASON_LEVEL: int = 5000
 
 GUID_RE: re.Pattern[str] = re.compile(r".*\(([0-9A-F]*)\)")
 
+
 SEASON_GUIDS: dict[int, str] = {
-    1: "A47D407EC0E4364892CE2E03DE7DF0B3",
-    2: "B860B55F1D1BB54D8EE2E41FDA9F5838",
-    3: "D8810F6C76D374419AE6A18EF5B3BA26",
-    4: "0A3AE2198CA5B649B56E4E11D6762AC6",
-    5: "82F3091744BBDE4DB1A0C6766C0716EF",
-    6: "E1BF9763D4582E4FB4F6DE7F40554632",
+    number: season.guid for number, season in game_data().seasons.items()
 }
 
 LATEST_SEASON: int = list(SEASON_GUIDS.keys())[-1]
-SEASON_GUID: str = SEASON_GUIDS[LATEST_SEASON]

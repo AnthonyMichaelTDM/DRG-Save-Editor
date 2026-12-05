@@ -8,6 +8,7 @@ from definitions import (
 from helpers.enums import Dwarf
 from helpers.overclock import Overclock
 from core.state_manager import Stats
+from core.season import season_positions
 
 
 def make_save_file(save_data: bytes, new_values: Stats) -> bytes:
@@ -55,38 +56,13 @@ def write_weapon_maintenance_data(new_values: Stats, save_data: bytes):
     return save_data
 
 
-def find_season_data_position(season_guid: str, save_data: bytes):
-    season_marker: bytes = bytes.fromhex(season_guid)
-    season_marker_pos: int = save_data.find(season_marker)
-    return season_marker_pos
-
-
 def write_season_data(new_values: Stats, save_data: bytes):
-    # todo: have this only declared once between here and initial file parsing
-    SEASON_XP_OFFSET = 169
-    SCRIP_OFFSET = 209
-    for season_num, season_guid in SEASON_GUIDS.items():
-        season_marker_pos = find_season_data_position(season_guid, save_data)
-
-        # season data does not exist
-        if season_marker_pos == -1:
-            print(f"Season {season_num} missing")
-            continue
-
-        season_xp_pos: int = season_marker_pos + SEASON_XP_OFFSET
-        save_data = (
-            save_data[:season_xp_pos]
-            + struct.pack("i", new_values.season_data[season_num]["xp"])
-            + save_data[season_xp_pos + 4 :]
-        )
-
-        scrip_pos: int = season_marker_pos + SCRIP_OFFSET
-        save_data = (
-            save_data[:scrip_pos]
-            + struct.pack("i", new_values.season_data[season_num]["scrip"])
-            + save_data[scrip_pos + 4 :]
-        )
-
+    for season_num, values in new_values.season_data.items():
+        xp_pos, scrip_pos = season_positions(save_data, SEASON_GUIDS[season_num])
+        save_data = (save_data[:xp_pos] + struct.pack("<i", values["xp"])
+                     + save_data[xp_pos + 4:])
+        save_data = (save_data[:scrip_pos] + struct.pack("<i", values["scrip"])
+                     + save_data[scrip_pos + 4:])
     return save_data
 
 

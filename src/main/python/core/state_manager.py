@@ -1,9 +1,8 @@
-import json
-import os
 from typing import Literal
 
 from core.file_parser import Parser
-from helpers.enums import Dwarf, Resource, Category, Status
+from core.game_data import game_data
+from helpers.enums import Dwarf, Resource, Status
 from helpers.overclock import Overclock
 from helpers.datatypes import Item, OcData
 
@@ -35,42 +34,17 @@ class Stats:
         return max(self.dwarf_promo.values())
 
     def load_guid_dict(self):
-        guids_file = "guids.json"
-
-        # check if the guid file exists in the current working directory, if not, use the one in the same directory as the script (for pyinstaller)
-        if not os.path.exists(guids_file):
-            guids_file = os.path.join(os.path.dirname(__file__), guids_file)
-
-        # load reference data
-        with open(guids_file, "r", encoding="utf-8") as g:
-            data = json.loads(g.read())
-            data_reshaped = self._reshape_guid_data(data)
-            self.guid_dict = {
-                key: Item(**value) for key, value in data_reshaped.items()
-            }
-
-    @staticmethod
-    def _reshape_guid_data(data: dict):
-        new_data = {}
-        for k, v in data[Category.WEAPONS.value].items():
-            new_data[k] = {
-                "category": Category.WEAPONS,
-                "dwarf": Dwarf[v["dwarf"].upper()],
-                "name": v["name"],
-                "cost": v.get("cost"),
-                "weapon": v.get("weapon"),
-            }
-        for category_name in data.keys():
-            if category_name != Category.WEAPONS:
-                for k, v in data[category_name].items():
-                    new_data[k] = {
-                        "category": Category(category_name),
-                        "dwarf": Dwarf[v["dwarf"].upper()],
-                        "name": v["name"],
-                        "cost": v.get("cost"),
-                        "weapon": v.get("weapon"),
-                    }
-        return new_data
+        self.guid_dict = {
+            guid: Item(
+                category=category,
+                dwarf=schematic.dwarf,
+                name=schematic.name,
+                cost=schematic.cost.model_dump(exclude_unset=True),
+                weapon=schematic.weapon,
+            )
+            for category, items in game_data().items.items()
+            for guid, schematic in items.items()
+        }
 
     def build_oc_data(self) -> OcData:
         oc_data = OcData()
@@ -86,11 +60,15 @@ class Stats:
         return [x.guid for x in self.overclocks if x.status == Status.UNACQUIRED]
 
     def set_overclocks_to_unacquired(self, guids: list[str]):
-        for i, oc in enumerate(self.overclocks):
-            if oc.guid in guids:
-                self.overclocks[i].status = Status.UNACQUIRED
+        self._set_overclock_status(guids, Status.UNACQUIRED)
 
     def set_overclocks_to_unforged(self, guids: list[str]):
-        for i, oc in enumerate(self.overclocks):
-            if oc.guid in guids:
-                self.overclocks[i].status = Status.UNFORGED
+        self._set_overclock_status(guids, Status.UNFORGED)
+
+    def _set_overclock_status(self, guids: list[str], status: Status):
+        selected = set(guids)
+        for oc in self.overclocks:
+            if oc.guid in selected:
+                oc.status = status
+                if oc.guid in self.guid_dict:
+                    self.guid_dict[oc.guid].status = status
