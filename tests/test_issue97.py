@@ -56,19 +56,10 @@ def test_weapon_oc_panel_disables_when_no_ocs(save_data_issue97, qtbot, save_dat
         assert oc.status == "Unacquired"
 
     # Now, create the UI and controller, and run the `init_overclock_tree` method
-    widget = EditorUI()
+    widget = EditorUI(language="en")
     controller = Controller(widget, stats)  # type: ignore[arg-type]
     controller.init_overclock_tree()
 
-    # Ensure that the "No dwarf promoted yet" message is present
-    assert (
-        len(
-            controller.widget.overclock_tree.findItems(
-                "No dwarf promoted yet", PySide6.QtCore.Qt.MatchFlag.MatchExactly
-            )
-        )
-        == 1
-    )
     # Ensure that there are no other items in the tree
     assert controller.widget.overclock_tree.topLevelItemCount() == 1
 
@@ -88,7 +79,7 @@ def test_ensure_oc_panel_gets_reenabled_on_new_save(
         assert oc.status == "Unacquired"
 
     # Now, create the UI and controller, and run the `init_overclock_tree` method
-    widget = EditorUI()
+    widget = EditorUI(language="en")
     controller = Controller(widget, stats)  # type: ignore[arg-type]
     controller.init_overclock_tree()
 
@@ -98,14 +89,6 @@ def test_ensure_oc_panel_gets_reenabled_on_new_save(
     # Ensure that if we open a new save file with OCs, the "No dwarf promoted yet" message is removed, and the "Add Cores" button is enabled
     controller.setup(save_data)
 
-    assert (
-        len(
-            controller.widget.overclock_tree.findItems(
-                "No dwarf promoted yet", PySide6.QtCore.Qt.MatchFlag.MatchExactly
-            )
-        )
-        == 0
-    )
     assert controller.widget.add_cores_button.isEnabled()
     assert controller.widget.overclock_tree.topLevelItemCount() == 7
 

@@ -915,9 +915,9 @@
     <widget class="QLabel" name="drill_lvl_label">
      <property name="geometry">
       <rect>
-       <x>209</x>
+       <x>201</x>
        <y>22</y>
-       <width>25</width>
+       <width>33</width>
        <height>22</height>
       </rect>
      </property>
@@ -1103,9 +1103,9 @@
     <widget class="QLabel" name="eng_lvl_label">
      <property name="geometry">
       <rect>
-       <x>209</x>
+       <x>201</x>
        <y>56</y>
-       <width>25</width>
+       <width>33</width>
        <height>22</height>
       </rect>
      </property>
@@ -1291,9 +1291,9 @@
     <widget class="QLabel" name="gun_lvl_label">
      <property name="geometry">
       <rect>
-       <x>209</x>
+       <x>201</x>
        <y>90</y>
-       <width>25</width>
+       <width>33</width>
        <height>22</height>
       </rect>
      </property>
@@ -1479,9 +1479,9 @@
     <widget class="QLabel" name="scout_lvl_label">
      <property name="geometry">
       <rect>
-       <x>209</x>
+       <x>201</x>
        <y>124</y>
-       <width>25</width>
+       <width>33</width>
        <height>22</height>
       </rect>
      </property>
@@ -1638,7 +1638,7 @@
       <rect>
        <x>10</x>
        <y>18</y>
-       <width>116</width>
+       <width>96</width>
        <height>22</height>
       </rect>
      </property>
@@ -1656,9 +1656,9 @@
     <widget class="TextEditFocusChecking" name="season_xp">
      <property name="geometry">
       <rect>
-       <x>124</x>
+       <x>110</x>
        <y>18</y>
-       <width>103</width>
+       <width>60</width>
        <height>22</height>
       </rect>
      </property>
@@ -1674,7 +1674,7 @@
     <widget class="QLabel" name="season_lvl_label">
      <property name="geometry">
       <rect>
-       <x>245</x>
+       <x>182</x>
        <y>18</y>
        <width>39</width>
        <height>22</height>
@@ -1705,7 +1705,7 @@
     <widget class="TextEditFocusChecking" name="season_lvl_text">
      <property name="geometry">
       <rect>
-       <x>282</x>
+       <x>220</x>
        <y>18</y>
        <width>42</width>
        <height>22</height>
@@ -1723,9 +1723,9 @@
     <widget class="QLabel" name="scrip_label">
      <property name="geometry">
       <rect>
-       <x>322</x>
+       <x>275</x>
        <y>18</y>
-       <width>51</width>
+       <width>62</width>
        <height>22</height>
       </rect>
      </property>
@@ -1754,9 +1754,9 @@
     <widget class="QLineEdit" name="scrip_text">
      <property name="geometry">
       <rect>
-       <x>380</x>
+       <x>345</x>
        <y>18</y>
-       <width>103</width>
+       <width>60</width>
        <height>22</height>
       </rect>
      </property>
@@ -1772,9 +1772,9 @@
     <widget class="QComboBox" name="season_box">
      <property name="geometry">
       <rect>
-       <x>582</x>
+       <x>478</x>
        <y>18</y>
-       <width>120</width>
+       <width>224</width>
        <height>22</height>
       </rect>
      </property>
@@ -1782,7 +1782,7 @@
     <widget class="QLabel" name="season_label">
      <property name="geometry">
       <rect>
-       <x>516</x>
+       <x>420</x>
        <y>18</y>
        <width>51</width>
        <height>22</height>
@@ -1945,7 +1945,7 @@
      </property>
      <property name="font">
       <font>
-       <pointsize>7</pointsize>
+       <pointsize>9</pointsize>
       </font>
      </property>
      <property name="tabKeyNavigation">

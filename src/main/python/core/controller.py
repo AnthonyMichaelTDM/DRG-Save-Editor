@@ -1,11 +1,9 @@
-from re import Match
 from sys import platform
 
 from core.file_writer import make_save_file
 from core.state_manager import Stats
-from core.view import EditorUI, get_unforged_list_item_string
+from core.view import EditorUI
 from definitions import (
-    GUID_RE,
     LATEST_SEASON,
     MAX_BADGES,
     RANK_TITLES,
@@ -15,11 +13,11 @@ from definitions import (
     MAX_DWARF_XP,
 )
 from helpers import utils
-from helpers.datatypes import Cost, Status
+from helpers.datatypes import Cost
 from helpers.enums import Dwarf, Resource
 from helpers.overclock import Overclock
 
-from PySide6.QtCore import Slot
+from PySide6.QtCore import Slot, Qt, QSignalBlocker
 
 if platform == "win32":
     import winreg
@@ -46,10 +44,9 @@ class Controller:
         self.widget.actionMax_all_available_weapons.triggered.connect(
             self.max_all_available_weapon_maintenance
         )
-        self.widget.combo_oc_filter.currentTextChanged.connect(
-            self.widget.filter_overclocks
-        )
-        self.widget.season_box.currentTextChanged.connect(self.update_season_data)
+        self.widget.combo_oc_filter.currentIndexChanged.connect(self.widget.filter_overclocks)
+        self.widget.season_box.currentIndexChanged.connect(self.update_season_data)
+        self.widget.language_changed.connect(self.refresh_language)
         self.widget.add_cores_button.clicked.connect(self.add_cores)
         self.widget.remove_all_ocs.clicked.connect(self.remove_all_ocs)
         self.widget.remove_selected_ocs.clicked.connect(self.remove_selected_ocs)
@@ -134,7 +131,7 @@ class Controller:
         if not self.file_name:
             return
 
-        self.widget.setWindowTitle(f"DRG Save Editor - {self.file_name}")
+        self.widget.set_file_name(self.file_name)
         with open(self.file_name, "rb") as f:
             save_data = f.read()
 
@@ -222,7 +219,7 @@ class Controller:
     def store_season_changes(self, season_num: int):
         new_xp = self.widget.season_xp.text()
         new_scrip = self.widget.scrip_text.text()
-        if new_xp and new_scrip:
+        if season_num in self.state_manager.season_data and new_xp and new_scrip:
             self.state_manager.season_data[season_num] = {
                 "xp": int(new_xp)
                 + XP_PER_SEASON_LEVEL * int(self.widget.season_lvl_text.text()),
@@ -232,22 +229,17 @@ class Controller:
     def init_values(self, save_data: bytes):
         self.state_manager.parse_data(save_data)
 
-        # addItem triggers currentTextChanged which triggers saving of data currently in textbox.
-        # if two saves are loaded consecutively, it will cause values in the textbox (from file1)
-        # to be saved into storage now (representing file2)
-        # remove any text already inside to prevent this
-        self.widget.season_xp.setText("")
-        self.widget.season_lvl_text.setText("")
-        self.widget.scrip_text.setText("")
-
-        # populate the dropdown for season numbers
-        self.widget.season_box.clear()
-        for season_num in self.state_manager.season_data.keys():
-            self.widget.season_box.addItem(str(season_num))
-        self.widget.season_box.setCurrentIndex(len(self.state_manager.season_data) - 1)
-
-        if len(self.state_manager.season_data) == 0:
-            self.widget.season_group.setEnabled(False)
+        self.widget.season_xp.clear()
+        self.widget.season_lvl_text.clear()
+        self.widget.scrip_text.clear()
+        seasons = self.state_manager.season_data
+        self.season_selected = max(seasons, default=LATEST_SEASON)
+        with QSignalBlocker(self.widget.season_box):
+            self.widget.season_box.clear()
+            for number in sorted(seasons):
+                self.widget.season_box.addItem(self.widget.localizer.season_name(number), number)
+            self.widget.season_box.setCurrentIndex(self.widget.season_box.findData(self.season_selected))
+        self.widget.season_group.setEnabled(bool(seasons))
 
     @Slot()  # type: ignore
     def set_all_25(self) -> None:
@@ -365,6 +357,12 @@ class Controller:
         self.reset_season_data()
 
     def reset_season_data(self):
+        if self.season_selected not in self.state_manager.season_data:
+            self.widget.season_xp.clear()
+            self.widget.season_lvl_text.clear()
+            self.widget.scrip_text.clear()
+            return
+        self.widget.season_box.setToolTip(self.widget.localizer.season_name(self.season_selected))
         season_total_xp = self.state_manager.season_data[self.season_selected]["xp"]
         self.widget.season_xp.setText(str(season_total_xp % XP_PER_SEASON_LEVEL))
         self.widget.season_lvl_text.setText(str(season_total_xp // XP_PER_SEASON_LEVEL))
@@ -396,50 +394,35 @@ class Controller:
 
     @Slot()  # type: ignore
     def remove_selected_ocs(self) -> None:
-        list_items = self.widget.unforged_list.selectedItems()
-        items_to_remove = list()
-        for i in list_items:
-            maybe_item_to_remove: Match[str] | None = GUID_RE.search(i.text())
-            if maybe_item_to_remove is None:
-                continue
-            item_to_remove: Match[str] = maybe_item_to_remove
-
-            items_to_remove.append(item_to_remove.group(1))
-            item = self.widget.unforged_list.row(i)
-            self.widget.unforged_list.takeItem(item)
-
+        items_to_remove = []
+        for item in self.widget.unforged_list.selectedItems():
+            items_to_remove.append(item.data(Qt.ItemDataRole.UserRole))
+            self.widget.unforged_list.takeItem(self.widget.unforged_list.row(item))
         self.remove_ocs(items_to_remove)
 
     @Slot()  # type: ignore
     def remove_all_ocs(self) -> None:
-        items_to_remove = list()
-        unforged_list = self.widget.unforged_list
-        for i in range(unforged_list.count()):
-            item = unforged_list.item(i)
-            maybe_item_to_remove: Match[str] | None = GUID_RE.search(item.text())
-            if maybe_item_to_remove is None:
-                continue
-            item_to_remove: Match[str] = maybe_item_to_remove
-
-            items_to_remove.append(item_to_remove.group(1))
-
-        self.remove_ocs(items_to_remove)
-        unforged_list.clear()
+        inventory = self.widget.unforged_list
+        self.remove_ocs([inventory.item(i).data(Qt.ItemDataRole.UserRole)
+                         for i in range(inventory.count())])
+        inventory.clear()
 
     def remove_ocs(self, oc_list: list[str]) -> None:
         self.state_manager.set_overclocks_to_unacquired(oc_list)
-        self.widget.filter_overclocks()
+        self.widget.refresh_oc_statuses(self.state_manager.guid_dict)
 
     def update_season_data(self) -> None:
-
-        # store textbox values before changing which season's data is being viewed
-        # currently displayed values can be saved before saving the new file data
         self.store_season_changes(self.season_selected)
-        if self.widget.season_box.currentText():
-            self.season_selected = int(self.widget.season_box.currentText())
-
-        # refresh display
+        selected = self.widget.season_box.currentData()
+        if selected is not None:
+            self.season_selected = selected
         self.reset_season_data()
+
+    def refresh_language(self) -> None:
+        if self.state_manager.dwarf_xp:
+            self.update_rank()
+        if self.season_selected in self.state_manager.season_data:
+            self.widget.season_box.setToolTip(self.widget.localizer.season_name(self.season_selected))
 
     @Slot()  # type: ignore
     def add_cores(self) -> None:
@@ -447,8 +430,7 @@ class Controller:
         unacquired_ocs = self.state_manager.get_unacquired_overclocks()
         newly_acquired_ocs: list[str] = []
         for i in selected:
-            if i.text(1) == "Unacquired" and i.text(2) in unacquired_ocs:
-                self.state_manager.guid_dict[i.text(2)].status = Status.UNFORGED
+            if i.text(2) in unacquired_ocs:
                 newly_acquired_ocs.append(i.text(2))
 
         self.state_manager.set_overclocks_to_unforged(newly_acquired_ocs)
@@ -456,11 +438,10 @@ class Controller:
         core_list = self.widget.unforged_list
         for item in newly_acquired_ocs:
             oc_item = next(x for x in self.state_manager.overclocks if x.guid == item)
-            text = get_unforged_list_item_string(oc_item)
-            core_list.addItem(text)
+            self.widget.add_inventory_item(oc_item)
 
         core_list.sortItems()
-        self.widget.filter_overclocks()
+        self.widget.refresh_oc_statuses(self.state_manager.guid_dict)
 
     def get_dwarf_xp(self, dwarf) -> tuple[int, int, int]:
         # gets the total xp, level, and progress to the next level (rem)
@@ -574,7 +555,8 @@ class Controller:
             title = "Lord of the Deep"
 
         self.widget.classes_group.setTitle(
-            f"Classes - Rank {rank + 1} {rem}/3, {title}"
+            self.widget.text("Classes - Rank {rank} {progress}/3, {title}").format(
+                rank=rank + 1, progress=rem, title=self.widget.text(title))
         )
 
     def init_overclock_tree(self):
@@ -582,6 +564,7 @@ class Controller:
         if self.state_manager.get_max_promo() > 0:
             oc_data = self.state_manager.build_oc_data()
             self.widget.build_oc_tree(oc_data, self.state_manager.guid_dict)
+            self.widget.filter_overclocks()
         else:
             self.widget.show_empty_oc_tree()
 

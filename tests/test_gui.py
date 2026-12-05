@@ -12,7 +12,7 @@ def test_load_save(qtbot, save_data):
     stats = Stats()
     stats.parse_data(save_data)
 
-    widget = EditorUI()
+    widget = EditorUI(language="en")
     controller = Controller(widget, stats)  # type: ignore[arg-type]
     controller.setup(save_data)
 
@@ -31,7 +31,7 @@ def test_modify_overclocks(qtbot, save_data):
     stats = Stats()
     stats.parse_data(save_data)
 
-    widget = EditorUI()
+    widget = EditorUI(language="en")
     controller = Controller(widget, stats)  # type: ignore[arg-type]
     controller.setup(save_data)
 
